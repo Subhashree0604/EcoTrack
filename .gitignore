@@ -1,0 +1,36 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Database files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# VS Code settings
+.vscode/
+
+# Generated reports
+*.pdf
+footprints*.csv
+
+# Compressed files
+*.zip
+
+# System files
+.DS_Store
+Thumbs.db

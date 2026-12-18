@@ -98,7 +98,7 @@ carbon-project/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/priyanka-25-r/EcoTrack.git
+git clone https://github.com/Subhashree0604/EcoTrack.git
 cd EcoTrack
 ```
 
@@ -148,10 +148,6 @@ flowchart TD
 
 ## 👩‍💻 Developer
 
-**Priyanka R**
+**Subhashree K**
 
-B.E. Computer Science and Engineering
-
-- [GitHub](https://github.com/priyanka-25-r)
-- [LinkedIn](https://www.linkedin.com/in/-priyanka-moorthy)
-- [Portfolio](https://priyanka-showcase-v1.lovable.app)
+B.E. ECE

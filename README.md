@@ -1,5 +1,7 @@
 # 🌱 EcoTrack – Intelligent Carbon Footprint Prediction System
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-EcoTrack-00C896?style=for-the-badge&logo=streamlit&logoColor=white)](https://ecotrack-ai-subhashree.streamlit.app/)
+
 EcoTrack is a machine learning-powered web application that estimates
 personal carbon footprints based on lifestyle habits and provides
 personalized recommendations to promote sustainable living.

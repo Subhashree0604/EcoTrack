@@ -34,3 +34,6 @@ footprints*.csv
 # System files
 .DS_Store
 Thumbs.db
+
+# Supabase testing
+test_supabase.py

@@ -1,4 +1,4 @@
-"""Run from the project root with python -m streamlit run ecotrack_reports.py."""
+"""Run from the project root with python -m streamlit run app.py."""
 import ast
 from pathlib import Path
 import joblib
@@ -60,6 +60,15 @@ button[data-baseweb="tab"][aria-selected="true"]{background:#16463e;color:#8ef4c
 [data-baseweb="tab-highlight"]{display:none}
 [data-testid="stPlotlyChart"]{border:1px solid #32414a;border-radius:16px;overflow:hidden}
 @media(max-width:650px){.hero{padding:18px}.hero span{max-width:100%}.hero:before{opacity:.24}}
+@media(max-width:650px){
+  .block-container{padding-bottom:7rem!important}
+  [data-baseweb="tab-list"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;height:auto!important;width:100%!important}
+  [data-baseweb="tab-list"] button[data-baseweb="tab"]{width:100%!important;min-width:0!important;min-height:44px;height:auto!important;white-space:normal!important;padding:6px 2px!important;justify-content:center;border:1px solid #365350}
+  [data-baseweb="tab-list"] button p{font-size:14px;white-space:normal;line-height:1.3}
+  [data-baseweb="tab-border"]{display:none}
+  [data-testid="stPlotlyChart"]{touch-action:pan-y}
+  [data-testid="stSidebar"] a{color:#97e5ce;overflow-wrap:anywhere}
+}
 </style>"""
 
 
@@ -71,7 +80,10 @@ def chart(fig, height=270):
     fig.update_layout(template="plotly_dark",height=height, paper_bgcolor="#132027",
                       plot_bgcolor="#132027",font=dict(color="#c9dadd",size=12),
                       margin=dict(l=18,r=25,t=34,b=20),bargap=.12,showlegend=False)
-    fig.update_yaxes(gridcolor="#283a40")
+    # Keep the full comparison visible when scrolling across a plot.
+    fig.update_layout(dragmode=False)
+    fig.update_xaxes(fixedrange=True, automargin=True)
+    fig.update_yaxes(gridcolor="#283a40", fixedrange=True, automargin=True)
     st.plotly_chart(fig,theme=None,config={"displayModeBar":False,"scrollZoom":False})
 
 
@@ -756,7 +768,7 @@ def main():
                 xaxis_title="Calculation number",yaxis_title="Estimate",xaxis_dtick=1 if len(history)<12 else None),190)
         for i in range(len(history)-1,-1,-1):
             x,y,when = history[i]
-            with st.expander(f"#{i+1}  ·  {when}  ·  {y:,.2f} units  ·  {pretty(x['transport'])}"):
+            with st.expander(f"#{i+1}  ·  {when}  ·  {y:,.2f} units  ·  Transport: {pretty(x['transport'])}"):
                 cols=st.columns(2)
                 for j,(k,v) in enumerate(x.items()):
                     cols[j%2].write(f"**{pretty(k)}**  {pretty(v) if isinstance(v,str) else v}")
@@ -860,9 +872,9 @@ def main():
         st.write("Track how many bags you discard this week to check your estimate.")
     a,b,c=st.columns(3)
     a.download_button("Download PDF report",report(history,median,goal,trials,together),
-                      "EcoTrack-report.pdf","application/pdf",type="primary")
-    b.button("View goal" if goal else "Set a goal",on_click=navigate,args=(PAGES[4],))
-    c.button("Edit inputs",on_click=navigate,args=(PAGES[0],))
+                      "EcoTrack-report.pdf","application/pdf",type="primary",width="stretch")
+    b.button("View goal" if goal else "Set a goal",width="stretch",on_click=navigate,args=(PAGES[4],))
+    c.button("Edit inputs",width="stretch",on_click=navigate,args=(PAGES[0],))
 
 if __name__=="__main__":
     try:

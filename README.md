@@ -1,155 +1,148 @@
-# 🌱 EcoTrack – Intelligent Carbon Footprint Prediction System
+# EcoTrack AI
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-EcoTrack-00C896?style=for-the-badge&logo=streamlit&logoColor=white)](https://ecotrack-ai-subhashree.streamlit.app/)
+[Open EcoTrack](https://ecotrack-ai-subhashree.streamlit.app/) · [Run locally](#run-locally) · [Model evaluation](#model-evaluation)
 
-EcoTrack is a machine learning-powered web application that estimates
-personal carbon footprints based on lifestyle habits and provides
-personalized recommendations to promote sustainable living.
+EcoTrack estimates a personal carbon footprint from 17 lifestyle inputs. Save a routine, compare it with earlier estimates, and test how changes in travel, waste or clothing purchases affect the prediction.
 
-## 📌 Project Overview
+**How to read the numbers** — The model learned from synthetic profiles. Its predictions use dataset units. The physical unit and reporting period are unverified, so use the results to compare scenarios and avoid interpreting them as measured emissions.
 
-EcoTrack helps users understand how their daily activities influence
-their environmental footprint. The application combines machine
-learning, interactive data visualization and personalized sustainability
-recommendations.
+## Try a comparison
 
-## 🚀 Features
+1. Create an account, confirm your email and sign in.
+2. Fill in Travel, Home & food, Waste and Lifestyle. Review the preview and select **Save estimate**.
+3. Open **Dashboard** to compare your estimate with the dataset median and view recent or monthly trends.
+4. Select **Try all changes** or adjust the **What-if simulator** sliders. The simulator leaves your saved history unchanged.
+5. Set a percentage reduction under **Goals**. Keep the baseline fixed to track progress over time.
+6. Download a one-page PDF from Dashboard or export your full history as a CSV from History.
 
-- User registration and authentication
-- Machine learning-based carbon footprint prediction
-- Interactive analytics dashboard
-- Personalized reduction recommendations
-- What-if lifestyle simulator
-- Carbon reduction goal tracking
-- Permanent calculation history
-- Downloadable PDF reports
-- CSV data export
+For example, one saved routine produced the following comparison.
 
-## 🛠️ Technology Stack
+| Input | Original | Alternative |
+|---|---:|---:|
+| Monthly travel | 840 km | 672 km |
+| Waste bags per week | 7 | 6 |
+| New clothing items per month | 25 | 23 |
+| Model estimate | 2,952.74 | 2,813.25 |
 
-| Technology | Purpose |
-|------------|---------|
-| Python | Application development |
-| Streamlit | User interface |
-| Scikit-learn | Machine learning |
-| Pandas | Data preprocessing |
-| NumPy | Numerical computation |
-| Plotly | Interactive visualization |
-| SQLite | Database management |
-| Argon2 | Password hashing |
-| ReportLab | PDF generation |
-| Joblib | Model serialization |
+With the other inputs held constant, the combined estimate was **4.7% lower**. EcoTrack evaluates the combined inputs in one prediction. Adding individual percentage changes can give a different result.
 
-## 📊 Dataset
+## How it works
 
-- Dataset: Individual Carbon Footprint Calculation
-- Total records: 10,000
-- Total columns: 20
-- Model input features: 17
-- Target variable: CarbonEmission
-- Dataset type: Synthetic
+| Component | Role |
+|---|---|
+| Streamlit and Plotly | Input forms, dashboard, comparisons and goal tracking |
+| pandas, NumPy, scikit-learn and Joblib | Data processing and inference with the fitted pipeline |
+| Supabase Auth | Email confirmation, sign-in and password recovery by email code |
+| Supabase PostgreSQL | Account-specific calculations and goals protected by row-level security |
+| ReportLab and pandas | PDF summaries and CSV history exports |
 
-[Dataset Source – Kaggle](https://www.kaggle.com/datasets/dumanmesut/individual-carbon-footprint-calculation)
+The cloud entry point is `app.py`. The earlier `app_local.py` uses SQLite and separate local accounts. Local records are not imported automatically. In History, **Public** and **Private** describe the travel mode. Clearing history permanently deletes the signed-in account's cloud calculations and goal across devices.
 
-## 🤖 Machine Learning Models
+## Model evaluation
 
-Three regression algorithms were evaluated using three-fold
-cross-validation.
+[Individual Carbon Footprint Calculation dataset](https://www.kaggle.com/datasets/dumanmesut/individual-carbon-footprint-calculation) · 10,000 synthetic profiles · 20 columns
 
-| Algorithm | Cross-validation MAE |
-|-----------|---------------------|
-| Linear Regression | 278.73 |
-| Random Forest | 290.29 |
-| Gradient Boosting | 247.22 |
+The training script excludes `body_type` and `sex` and predicts `carbon_emission` from the remaining 17 features. It selects the lowest mean absolute error (MAE) from three-fold cross-validation on 8,000 training rows.
 
-### Best Performing Model: Gradient Boosting Regressor
+| Regressor | Cross-validation MAE |
+|---|---:|
+| Linear regression | 278.73 |
+| Random forest | 290.29 |
+| **Gradient boosting** | **247.22** |
 
-| Evaluation Metric | Result |
-|-------------------|--------|
-| R² Score | 0.9006 |
-| MAE | 243.06 |
-| RMSE | 321.42 |
-| Training Records | 8,000 |
-| Testing Records | 2,000 |
+On the 2,000 held-out rows, the selected gradient boosting model achieved **MAE 243.06**, **RMSE 321.42** and **R² 0.9006**. These results describe performance on the synthetic dataset. Real-world accuracy remains unverified.
 
-## 📂 Project Structure
+## Run locally
 
-```text
-carbon-project/
-├── .streamlit/
-│   └── config.toml
-├── data/
-│   ├── raw/
-│   │   └── Carbon Emission.csv
-│   └── processed/
-│       └── cleaned_data.csv
-├── models/
-│   └── carbon_model_v2.pkl
-├── src/
-│   ├── clean_data.py
-│   ├── eda.py
-│   └── train_model.py
-├── app.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+Use Python 3.13. From Windows PowerShell, run the following commands.
 
-## ⚙️ Installation and Setup
-
-### 1. Clone the repository
-
-```bash
+```powershell
 git clone https://github.com/Subhashree0604/EcoTrack.git
 cd EcoTrack
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 2. Install dependencies
+Keep `models/carbon_model_v2.pkl` and `data/processed/cleaned_data.csv` in their existing paths. Only load model files from trusted sources. Training is optional. Running `src/train_model.py` replaces the fitted model.
 
-```bash
-python -m pip install -r requirements.txt
+### Configure Supabase
+
+Use an existing configured EcoTrack project or create a separate Supabase project for development.
+
+<details>
+<summary>Database setup for a fresh, empty project only</summary>
+
+Run the following SQL once in the Supabase SQL Editor. Existing EcoTrack deployments can skip this section.
+
+```sql
+begin;
+create table public.calculations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  inputs jsonb not null,
+  footprint double precision not null,
+  created_at timestamptz not null default now()
+);
+create index calculations_owner_time on public.calculations(user_id, created_at, id);
+create table public.goals (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  baseline double precision not null check (baseline > 0),
+  target double precision not null check (target >= 0 and target < baseline)
+);
+alter table public.calculations enable row level security;
+alter table public.goals enable row level security;
+revoke all on public.calculations, public.goals from public, anon, authenticated;
+grant select, insert, delete on public.calculations to authenticated;
+grant select, insert, update, delete on public.goals to authenticated;
+create policy own_calculations on public.calculations for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy own_goal on public.goals for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create or replace function public.clear_ecotrack_history()
+returns void language plpgsql security invoker
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  delete from public.goals where user_id = auth.uid();
+  delete from public.calculations where user_id = auth.uid();
+end;
+$$;
+revoke execute on function public.clear_ecotrack_history() from public, anon;
+grant execute on function public.clear_ecotrack_history() to authenticated;
+commit;
 ```
 
-### 3. Run the application
+</details>
 
-```bash
-python -m streamlit run app.py
+1. Enable email sign-in and email confirmation. Configure SMTP for delivery to public users.
+2. Under Authentication → URL Configuration, set the Site URL to your deployment address. For a local-only test project use `http://localhost:8502`. Add the local and deployed URLs to the allowed redirects as needed.
+3. Keep the signup confirmation link in the signup template. Include `{{ .Token }}` in the **Reset password** email body so the user can enter the code in EcoTrack.
+4. Create `.streamlit/secrets.toml` locally with your own project values.
+
+```toml
+SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co"
+SUPABASE_KEY = "sb_publishable_REPLACE_ME"
 ```
 
-## 🔄 System Workflow
+Keep this file out of Git. Use the project's publishable key. Never use a service-role or secret key in this app.
 
-```mermaid
-flowchart TD
-    A[User Authentication] --> B[Lifestyle Inputs]
-    B --> C[Data Preprocessing]
-    C --> D[Gradient Boosting Model]
-    D --> E[Carbon Footprint Prediction]
-    E --> F[Interactive Dashboard]
-    E --> G[Personalized Recommendations]
-    E --> H[SQLite Database]
-    F --> I[What-if Simulator]
-    F --> J[Goal Tracking]
-    F --> K[PDF Report Generation]
+### Start EcoTrack
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
 ```
 
-## 📈 Limitations
+Open [localhost:8502](http://localhost:8502). For Streamlit Community Cloud, select the repository, branch `main` and entry point `app.py`. Add the same two configuration values in the app's Secrets settings.
 
-- The model is trained on synthetic lifestyle data.
-- Predictions are expressed in dataset units.
-- Real-world emission estimates require further validation.
-- The current database is designed for local storage.
+### Verify a deployment
 
-## 🔮 Future Enhancements
+- Confirm a new account by email, sign in and test password recovery with a fresh code.
+- Save an estimate and a goal. Sign out and back in to verify both persist.
+- Check that a second account sees only its own records.
+- Compare the newest PDF and CSV values with the dashboard.
+- On a phone, check all four calculator tabs and scroll through the charts.
 
-- Real-world carbon emission dataset integration
-- Region-specific emission factors
-- Cloud database integration
-- AI-powered sustainability assistant
-- Monthly carbon footprint forecasting
-- Mobile application development
+## Developer
 
-## 👩‍💻 Developer
-
-**Subhashree K**
-
-B.E. ECE
+**Subhashree K** · B.E. ECE
